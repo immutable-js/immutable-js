@@ -9,6 +9,7 @@ Dates are formatted as YYYY-MM-DD.
 ## Unreleased
 
 - perf(Seq): Improved Seq constructor when object has no symbols https://github.com/immutable-js/immutable-js/pull/2323 by [@g4lb](https://github.com/g4lb)
+- fix(ConcatSeq): return iteratorDone instead of throwing after iterator completes https://github.com/immutable-js/immutable-js/pull/2346 by [SamuelIVX](https://github.com/SamuelIVX)
 
 ## 5.2.1
 
