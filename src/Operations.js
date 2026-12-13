@@ -34,8 +34,8 @@ import {
   wrapIndex,
 } from './TrieUtils';
 import { isCollection } from './predicates/isCollection';
-import { IS_INDEXED_SYMBOL, isIndexed } from './predicates/isIndexed';
-import { IS_KEYED_SYMBOL, isKeyed } from './predicates/isKeyed';
+import { isIndexed } from './predicates/isIndexed';
+import { isKeyed } from './predicates/isKeyed';
 import { IS_ORDERED_SYMBOL, isOrdered } from './predicates/isOrdered';
 import { isSeq } from './predicates/isSeq';
 
@@ -619,28 +619,57 @@ export function skipWhileFactory(collection, predicate, context, useKeys) {
   return skipSequence;
 }
 
-class ConcatSeq extends Seq {
-  constructor(iterables) {
-    this._wrappedIterables = iterables.flatMap((iterable) => {
-      if (iterable._wrappedIterables) {
-        return iterable._wrappedIterables;
+export function concatFactory(collection, values) {
+  const isKeyedCollection = isKeyed(collection);
+  const iters = [collection]
+    .concat(values)
+    .map((v) => {
+      if (!isCollection(v)) {
+        v = isKeyedCollection
+          ? keyedSeqFromValue(v)
+          : indexedSeqFromValue(Array.isArray(v) ? v : [v]);
+      } else if (isKeyedCollection) {
+        v = KeyedCollection(v);
       }
-      return [iterable];
-    });
-    this.size = this._wrappedIterables.reduce((sum, iterable) => {
-      if (sum !== undefined) {
-        const size = iterable.size;
-        if (size !== undefined) {
-          return sum + size;
-        }
-      }
-    }, 0);
-    this[IS_KEYED_SYMBOL] = this._wrappedIterables[0][IS_KEYED_SYMBOL];
-    this[IS_INDEXED_SYMBOL] = this._wrappedIterables[0][IS_INDEXED_SYMBOL];
-    this[IS_ORDERED_SYMBOL] = this._wrappedIterables[0][IS_ORDERED_SYMBOL];
+      return v;
+    })
+    .filter((v) => v.size !== 0);
+
+  if (iters.length === 0) {
+    return collection;
   }
 
-  __iterateUncached(fn, reverse) {
+  if (iters.length === 1) {
+    const singleton = iters[0];
+    if (
+      singleton === collection ||
+      (isKeyedCollection && isKeyed(singleton)) ||
+      (isIndexed(collection) && isIndexed(singleton))
+    ) {
+      return singleton;
+    }
+  }
+
+  const wrappedIterables = iters.flatMap((iterable) => {
+    if (iterable._wrappedIterables) {
+      return iterable._wrappedIterables;
+    }
+    return [iterable];
+  });
+
+  const concatSequence = makeSequence(iters[0]);
+  concatSequence._wrappedIterables = wrappedIterables;
+  concatSequence.size = wrappedIterables.reduce((sum, iterable) => {
+    if (sum !== undefined) {
+      const size = iterable.size;
+      if (size !== undefined) {
+        return sum + size;
+      }
+    }
+  }, 0);
+  concatSequence[IS_ORDERED_SYMBOL] = wrappedIterables[0][IS_ORDERED_SYMBOL];
+
+  concatSequence.__iterateUncached = function (fn, reverse) {
     if (this._wrappedIterables.length === 0) {
       return;
     }
@@ -679,9 +708,9 @@ class ConcatSeq extends Seq {
       index++;
     }
     return index;
-  }
+  };
 
-  __iteratorUncached(type, reverse) {
+  concatSequence.__iteratorUncached = function (type, reverse) {
     if (this._wrappedIterables.length === 0) {
       return new Iterator(iteratorDone);
     }
@@ -710,41 +739,9 @@ class ConcatSeq extends Seq {
       }
       return next;
     });
-  }
-}
+  };
 
-export function concatFactory(collection, values) {
-  const isKeyedCollection = isKeyed(collection);
-  const iters = [collection]
-    .concat(values)
-    .map((v) => {
-      if (!isCollection(v)) {
-        v = isKeyedCollection
-          ? keyedSeqFromValue(v)
-          : indexedSeqFromValue(Array.isArray(v) ? v : [v]);
-      } else if (isKeyedCollection) {
-        v = KeyedCollection(v);
-      }
-      return v;
-    })
-    .filter((v) => v.size !== 0);
-
-  if (iters.length === 0) {
-    return collection;
-  }
-
-  if (iters.length === 1) {
-    const singleton = iters[0];
-    if (
-      singleton === collection ||
-      (isKeyedCollection && isKeyed(singleton)) ||
-      (isIndexed(collection) && isIndexed(singleton))
-    ) {
-      return singleton;
-    }
-  }
-
-  return new ConcatSeq(iters);
+  return concatSequence;
 }
 
 export function flattenFactory(collection, depth, useKeys) {
