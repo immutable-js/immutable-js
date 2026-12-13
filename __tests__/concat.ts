@@ -229,11 +229,11 @@ describe('concat', () => {
     expect(Seq([1, 2]).splice(1, 0, 7).last()).toBe(2);
   });
 
-  it('returns done when calling next() after ConcatSeq iterator completes', () => {
+  it('does not throw when calling next() after iterator completes', () => {
     const it = Seq([1]).concat([2])[Symbol.iterator]();
-    expect(it.next()).toEqual({ value: 1, done: false });
-    expect(it.next()).toEqual({ value: 2, done: false });
-    expect(it.next()).toEqual({ value: undefined, done: true });
-    expect(it.next()).toEqual({ value: undefined, done: true });
+    expect(it.next()).toEqual({ done: false, value: 1 });
+    expect(it.next()).toEqual({ done: false, value: 2 });
+    expect(it.next()).toEqual({ done: true, value: undefined });
+    expect(it.next()).toEqual({ done: true, value: undefined });
   });
 });

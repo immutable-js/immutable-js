@@ -729,19 +729,21 @@ export function concatFactory(collection, values) {
     }
 
     let iterableIndex = 0;
+    let done = false;
     let currentIterator = this._wrappedIterables[iterableIndex].__iterator(
       type,
       reverse
     );
     return new Iterator(() => {
-      if (iterableIndex >= this._wrappedIterables.length) {
+      if (done) {
         return iteratorDone();
       }
       let next = currentIterator.next();
       while (next.done) {
         iterableIndex++;
         if (iterableIndex === this._wrappedIterables.length) {
-          return next;
+          done = true;
+          return iteratorDone();
         }
         currentIterator = this._wrappedIterables[iterableIndex].__iterator(
           type,
