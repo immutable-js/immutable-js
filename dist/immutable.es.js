@@ -1734,16 +1734,21 @@ var ConcatSeq = /*@__PURE__*/(function (Seq) {
     }
 
     var iterableIndex = 0;
+    var done = false;
     var currentIterator = this._wrappedIterables[iterableIndex].__iterator(
       type,
       reverse
     );
     return new Iterator(function () {
+      if (done) {
+        return iteratorDone();
+      }
       var next = currentIterator.next();
       while (next.done) {
         iterableIndex++;
         if (iterableIndex === this$1$1._wrappedIterables.length) {
-          return next;
+          done = true;
+          return iteratorDone();
         }
         currentIterator = this$1$1._wrappedIterables[iterableIndex].__iterator(
           type,
