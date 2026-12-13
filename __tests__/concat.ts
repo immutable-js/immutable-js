@@ -219,4 +219,12 @@ describe('concat', () => {
       value: 42,
     });
   });
+
+  it('does not throw when calling next() after iterator completes', () => {
+    const it = Seq([1]).concat([2])[Symbol.iterator]();
+    expect(it.next()).toEqual({ done: false, value: 1 });
+    expect(it.next()).toEqual({ done: false, value: 2 });
+    expect(it.next()).toEqual({ done: true, value: undefined });
+    expect(it.next()).toEqual({ done: true, value: undefined });
+  });
 });
