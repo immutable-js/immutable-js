@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { List, Seq, Set } from 'immutable';
+import { List, Range, Seq, Set } from 'immutable';
 
 describe('concat', () => {
   it('concats two sequences', () => {
@@ -218,5 +218,12 @@ describe('concat', () => {
       done: false,
       value: 42,
     });
+  });
+
+  it('returns the last element of concatenated indexed sequences', () => {
+    expect(Seq([0, 1]).concat([100]).last()).toBe(100);
+    expect(Seq([0, 1]).concat([100]).reverse().get(0)).toBe(100);
+    expect(Range(0, 2).concat([100]).last()).toBe(100);
+    expect(Seq([1, 2]).splice(1, 0, 7).last()).toBe(2);
   });
 });
