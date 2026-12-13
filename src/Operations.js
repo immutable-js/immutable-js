@@ -938,9 +938,10 @@ export function zipWithFactory(keyIter, zipper, iters, zipAll) {
     return iterations;
   };
   zipSequence.__iteratorUncached = function (type, reverse) {
-    const iterators = iters.map(
-      (i) => ((i = Collection(i)), getIterator(reverse ? i.reverse() : i))
-    );
+    if (reverse) {
+      return this.cacheResult().__iterator(type, reverse);
+    }
+    const iterators = iters.map((i) => getIterator(Collection(i)));
     let iterations = 0;
     let isDone = false;
     return new Iterator(() => {
