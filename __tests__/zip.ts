@@ -147,6 +147,29 @@ describe('zip', () => {
         })
       );
     });
+
+    it('reverses unequal-length zipped sequences accurately', () => {
+      expect(
+        Seq([1, 2])
+          .zip(Seq([10, 20, 30]))
+          .reverse()
+          .toArray()
+      ).toEqual([
+        [2, 20],
+        [1, 10],
+      ]);
+
+      expect(
+        Seq([1, 2])
+          .zipAll(Seq([10, 20, 30]))
+          .reverse()
+          .toArray()
+      ).toEqual([
+        [undefined, 30],
+        [2, 20],
+        [1, 10],
+      ]);
+    });
   });
 
   describe('interleave', () => {
