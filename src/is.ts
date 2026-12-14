@@ -58,7 +58,10 @@ export function is(valueA: unknown, valueB: unknown): boolean {
   if (valueA === valueB || (valueA !== valueA && valueB !== valueB)) {
     return true;
   }
-  if (!valueA || !valueB) {
+  // Other falsy values like `0`, `''` or `false` may still be equal to the result
+  // of calling `valueOf`.
+  // eslint-disable-next-line eqeqeq
+  if (valueA == null || valueB == null) {
     return false;
   }
   if (
