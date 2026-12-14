@@ -13,11 +13,20 @@ export function fromJS(value, converter) {
     value,
     '',
     converter && converter.length > 2 ? [] : undefined,
-    { '': value }
+    { '': value },
+    true
   );
 }
 
-function fromJSWith(stack, converter, value, key, keyPath, parentValue) {
+function fromJSWith(
+  stack,
+  converter,
+  value,
+  key,
+  keyPath,
+  parentValue,
+  isRoot
+) {
   if (
     typeof value !== 'string' &&
     !isImmutable(value) &&
@@ -27,8 +36,9 @@ function fromJSWith(stack, converter, value, key, keyPath, parentValue) {
       throw new TypeError('Cannot convert circular structure to Immutable');
     }
     stack.push(value);
-    // eslint-disable-next-line @typescript-eslint/no-unused-expressions -- TODO enable eslint here
-    keyPath && key !== '' && keyPath.push(key);
+    if (keyPath && !isRoot) {
+      keyPath.push(key);
+    }
     const converted = converter.call(
       parentValue,
       key,
@@ -38,8 +48,9 @@ function fromJSWith(stack, converter, value, key, keyPath, parentValue) {
       keyPath && keyPath.slice()
     );
     stack.pop();
-    // eslint-disable-next-line @typescript-eslint/no-unused-expressions -- TODO enable eslint here
-    keyPath && keyPath.pop();
+    if (keyPath && !isRoot) {
+      keyPath.pop();
+    }
     return converted;
   }
   return value;

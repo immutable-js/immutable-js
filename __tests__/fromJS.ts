@@ -1,6 +1,6 @@
 import { runInNewContext } from 'vm';
 import { describe, expect, it } from '@jest/globals';
-import { List, Map, Set, fromJS, isCollection } from 'immutable';
+import { List, Map, Set, fromJS, isCollection, isKeyed } from 'immutable';
 
 describe('fromJS', () => {
   it('convert Array to Immutable.List', () => {
@@ -74,6 +74,79 @@ describe('fromJS', () => {
     expect(result.get('constructor').toJS()).toEqual({
       noun: ['builder', 'creator'],
     });
+  });
+
+  it('preserves keyPath for empty-string keys and subsequent siblings', () => {
+    const recordPaths = (input: unknown) => {
+      const seen: Array<[string | number, Array<string | number> | undefined]> =
+        [];
+      fromJS(input, (key, value, path) => {
+        seen.push([key, path]);
+        return isKeyed(value) ? value.toMap() : value.toList();
+      });
+      return seen;
+    };
+
+    expect(recordPaths({ '': [1] })).toEqual([
+      ['', []],
+      ['', ['']],
+    ]);
+
+    expect(
+      recordPaths({
+        root: {
+          a: {
+            '': { inner: [1] },
+            sibling: [2],
+          },
+          uncle: [3],
+        },
+      })
+    ).toEqual([
+      ['', []],
+      ['root', ['root']],
+      ['a', ['root', 'a']],
+      ['', ['root', 'a', '']],
+      ['inner', ['root', 'a', '', 'inner']],
+      ['sibling', ['root', 'a', 'sibling']],
+      ['uncle', ['root', 'uncle']],
+    ]);
+
+    expect(
+      recordPaths({
+        '': {
+          '': { leaf: [1] },
+          afterInner: [2],
+        },
+        afterOuter: [3],
+      })
+    ).toEqual([
+      ['', []],
+      ['', ['']],
+      ['', ['', '']],
+      ['leaf', ['', '', 'leaf']],
+      ['afterInner', ['', 'afterInner']],
+      ['afterOuter', ['afterOuter']],
+    ]);
+
+    expect(
+      recordPaths(
+        new global.Map<string, unknown>([
+          [
+            'outer',
+            new global.Map<string, unknown>([
+              ['', [1]],
+              ['sibling', [2]],
+            ]),
+          ],
+        ])
+      )
+    ).toEqual([
+      ['', []],
+      ['outer', ['outer']],
+      ['', ['outer', '']],
+      ['sibling', ['outer', 'sibling']],
+    ]);
   });
 
   it('is iterable outside of a vm', () => {
