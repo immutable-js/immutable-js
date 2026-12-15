@@ -1,4 +1,5 @@
 import { isValueObject } from './predicates/isValueObject';
+import isNullOrUndefined from './utils/isNullOrUndefined';
 
 /**
  * An extension of the "same-value" algorithm as [described for use by ES6 Map
@@ -54,11 +55,16 @@ import { isValueObject } from './predicates/isValueObject';
  * All Immutable collections are Value Objects: they implement `equals()`
  * and `hashCode()`.
  */
-export function is(valueA: unknown, valueB: unknown): boolean {
+export function is(
+  valueA: NonNullable<unknown> | null | undefined,
+  valueB: NonNullable<unknown> | null | undefined
+): boolean {
   if (valueA === valueB || (valueA !== valueA && valueB !== valueB)) {
     return true;
   }
-  if (!valueA || !valueB) {
+  // Other falsy values like `0`, `''` or `false` may still be equal to the result
+  // of calling `valueOf`.
+  if (isNullOrUndefined(valueA) || isNullOrUndefined(valueB)) {
     return false;
   }
   if (

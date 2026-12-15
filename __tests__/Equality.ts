@@ -83,6 +83,37 @@ describe('Equality', () => {
     expectIsNot(ptrA, ptrB);
   });
 
+  it('dereferences to falsy values', () => {
+    expectIs(0, new Number(0));
+    expectIs(NaN, new Number(NaN));
+    expectIs('', new String(''));
+    expectIs(false, new Boolean(false));
+    expectIs(0, new Date(0));
+    expectIs(0, { valueOf: () => 0 });
+
+    expectIsNot(0, new Number(1));
+    expectIsNot(0, new String(''));
+    expectIsNot(0, new Boolean(false));
+    expectIsNot('', new Boolean(false));
+  });
+
+  it('does not coerce between different falsy values', () => {
+    const falsy = [0, '', false, null, undefined, NaN];
+    falsy.forEach((left, i) => {
+      falsy.forEach((right, j) => {
+        (i === j ? expectIs : expectIsNot)(left, right);
+      });
+      expectIsNot(left, {});
+      expectIsNot(left, Object.create(null));
+      expectIsNot(left, List());
+    });
+  });
+
+  it('finds falsy keys by an object with the same value', () => {
+    expect(Map([[0, 'zero']]).get(new Number(0) as number)).toBe('zero');
+    expect(Set(['']).has(new String('') as string)).toBe(true);
+  });
+
   it('compares sequences', () => {
     const arraySeq = Seq([1, 2, 3]);
     const arraySeq2 = Seq([1, 2, 3]);
