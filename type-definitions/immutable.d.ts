@@ -1456,7 +1456,14 @@ declare namespace Immutable {
   function OrderedMap<K, V>(collection?: Iterable<[K, V]>): OrderedMap<K, V>;
   function OrderedMap<V>(obj: { [key: string]: V }): OrderedMap<string, V>;
 
-  interface OrderedMap<K, V> extends Map<K, V>, OrderedCollection<[K, V]> {
+  // The base constituent makes assignment to Map cheap. Keep the ordered
+  // methods first so their overloads take precedence.
+  type OrderedMap<K, V> = OrderedMapMethods<K, V> & Map<K, V>;
+
+  /**
+   * @ignore Render the methods under OrderedMap in the docs.
+   */
+  interface OrderedMapMethods<K, V> extends OrderedCollection<[K, V]> {
     /**
      * The number of entries in this OrderedMap.
      */
@@ -1890,7 +1897,13 @@ declare namespace Immutable {
     collection?: Iterable<T> | ArrayLike<T>
   ): OrderedSet<T>;
 
-  interface OrderedSet<T> extends Set<T>, OrderedCollection<T> {
+  // As with OrderedMap, keep the ordered overloads before the base methods.
+  type OrderedSet<T> = OrderedSetMethods<T> & Set<T>;
+
+  /**
+   * @ignore Render the methods under OrderedSet in the docs.
+   */
+  interface OrderedSetMethods<T> extends OrderedCollection<T> {
     /**
      * The number of items in this OrderedSet.
      */

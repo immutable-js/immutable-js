@@ -334,7 +334,7 @@ function typesVisitor(source: ts.SourceFile) {
         visitMethodSignature(node as ts.MethodSignature);
         return;
       case ts.SyntaxKind.TypeAliasDeclaration:
-        // Type aliases are not documented, and the object types they may contain are not interfaces
+        visitTypeAliasDeclaration(node as ts.TypeAliasDeclaration);
         return;
       default:
         ts.forEachChild(node, visit);
@@ -417,11 +417,42 @@ function typesVisitor(source: ts.SourceFile) {
     }
   }
 
-  function visitInterfaceDeclaration(node: ts.InterfaceDeclaration) {
+  // Collection aliases of the form `FooMethods<T> & Base<T>` document the
+  // methods under `Foo`, with `Base` providing inherited members.
+  function visitTypeAliasDeclaration(node: ts.TypeAliasDeclaration) {
+    if (
+      !ts.isIntersectionTypeNode(node.type) ||
+      !ts.isModuleBlock(node.parent)
+    ) {
+      return;
+    }
+    const [methods, ...bases] = node.type.types;
+    if (
+      !ts.isTypeReferenceNode(methods) ||
+      methods.typeName.getText() !== `${node.name.text}Methods` ||
+      !bases.every(ts.isTypeReferenceNode)
+    ) {
+      return;
+    }
+    const declaration = node.parent.statements.find(
+      (statement): statement is ts.InterfaceDeclaration =>
+        ts.isInterfaceDeclaration(statement) &&
+        statement.name.text === methods.typeName.getText()
+    );
+    if (declaration) {
+      visitInterfaceDeclaration(declaration, node, bases);
+    }
+  }
+
+  function visitInterfaceDeclaration(
+    node: ts.InterfaceDeclaration,
+    alias?: ts.TypeAliasDeclaration,
+    bases: ReadonlyArray<ts.TypeReferenceNode> = []
+  ) {
     const interfaceObj: InterfaceDefinition = { members: {} };
 
-    const name = node.name.text;
-    const comment = getDoc(node);
+    const name = (alias ?? node).name.text;
+    const comment = getDoc(alias ?? node);
     const ignore = shouldIgnore(comment);
     if (!ignore) {
       const qualifiedName = qualifiers.concat([name]).join('.');
@@ -444,6 +475,12 @@ function typesVisitor(source: ts.SourceFile) {
             throw new Error('Unknown heritageClause');
           }
         }
+      }
+      if (bases.length > 0) {
+        interfaceObj.extends = [
+          ...(bases.map(parseType) as Array<NamedType>),
+          ...(interfaceObj.extends || []),
+        ];
       }
       setIn(types, [qualifiedName, 'interface'], interfaceObj);
     }
