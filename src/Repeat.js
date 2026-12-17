@@ -41,7 +41,7 @@ export class Repeat extends IndexedSeq {
   }
 
   includes(searchValue) {
-    return is(this._value, searchValue);
+    return this.size !== 0 && is(this._value, searchValue);
   }
 
   slice(begin, end) {
@@ -95,7 +95,7 @@ export class Repeat extends IndexedSeq {
 
   equals(other) {
     return other instanceof Repeat
-      ? is(this._value, other._value)
+      ? is(this._value, other._value) && this.size === other.size
       : deepEqual(this, other);
   }
 }
