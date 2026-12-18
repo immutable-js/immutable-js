@@ -7,6 +7,7 @@ const COMMANDS: Array<{ label: string; command: string }> = [
   { label: 'yarn', command: 'yarn add immutable' },
   { label: 'pnpm', command: 'pnpm add immutable' },
   { label: 'bun', command: 'bun add immutable' },
+  { label: 'vlt', command: 'vlt install immutable' },
 ];
 
 /**
