@@ -69,6 +69,9 @@ pnpm add immutable
 
 # using Bun
 bun add immutable
+
+# using vlt
+vlt install immutable
 ```
 
 Then require it into any module.
