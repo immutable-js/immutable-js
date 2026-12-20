@@ -208,10 +208,7 @@ class ObjectSeq extends KeyedSeq {
   }
 
   get(key, notSetValue) {
-    if (notSetValue !== undefined && !this.has(key)) {
-      return notSetValue;
-    }
-    return this._object[key];
+    return this.has(key) ? this._object[key] : notSetValue;
   }
 
   has(key) {
