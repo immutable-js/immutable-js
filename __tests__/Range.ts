@@ -159,6 +159,15 @@ describe('Range', () => {
     expect(v.indexOf(888)).toBe(111);
   });
 
+  it('finds values at fractional steps without accepting nearby values', () => {
+    const range = Range(0, 1, 0.1);
+    expect(range.indexOf(0.5)).toBe(5);
+    expect(range.includes(range.get(3, -1))).toBe(true);
+    expect(range.indexOf(0.51)).toBe(-1);
+    expect(range.includes(1)).toBe(false);
+    expect(Range(1, 0, 0.1).lastIndexOf(0.5)).toBe(5);
+  });
+
   it('maps values', () => {
     const r = Range(0, 4).map((v) => v * v);
     expect(r.toArray()).toEqual([0, 1, 4, 9]);
