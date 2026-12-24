@@ -139,4 +139,19 @@ describe('KeyedSeq', () => {
       [10, 89],
     ]);
   });
+
+  it('preserves reversed order when flipping', () => {
+    const seq = Seq.Keyed({ a: 1, b: 2 });
+    const reversed = seq.reverse();
+    const flipped = reversed.flip();
+    const expected = [
+      [2, 'b'],
+      [1, 'a'],
+    ];
+
+    expect(flipped.toArray()).toEqual(expected);
+    expect([...flipped]).toEqual(expected);
+    expect(flipped.flip().toArray()).toEqual(reversed.toArray());
+    expect(flipped.reverse().toArray()).toEqual(seq.flip().toArray());
+  });
 });

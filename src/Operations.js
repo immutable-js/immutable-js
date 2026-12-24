@@ -286,7 +286,7 @@ export function reverseFactory(collection, useKeys) {
   reversedSequence.reverse = () => collection;
   if (collection.flip) {
     reversedSequence.flip = function () {
-      const flipSequence = flipFactory(collection);
+      const flipSequence = flipFactory(reversedSequence);
       flipSequence.reverse = () => collection.flip();
       return flipSequence;
     };
