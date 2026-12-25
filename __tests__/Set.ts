@@ -279,12 +279,37 @@ describe('Set', () => {
 
   it('can determine if it is a subset of an iterable', () => {
     const s = Set.of('A', 'B');
-    // plain array (uses the iterable's own `includes`)
+    // plain array
     expect(s.isSubset(['A', 'B', 'C'])).toBe(true);
     expect(s.isSubset(['A', 'Z'])).toBe(false);
     // another immutable collection
     expect(s.isSubset(Set.of('A', 'B', 'C'))).toBe(true);
     expect(s.isSubset(List.of('A', 'B', 'C'))).toBe(true);
+  });
+
+  it('uses value equality when checking if it is a subset of an array', () => {
+    expect(Set.of(Map({ a: 1 })).isSubset([Map({ a: 1 }), Map({ a: 2 })])).toBe(
+      true
+    );
+    expect(Set.of(Map({ a: 1 })).isSubset([Map({ a: 2 })])).toBe(false);
+    expect(List.of(Map({ a: 1 })).isSubset([Map({ a: 1 })])).toBe(true);
+    expect(Set.of(new Date(1000)).isSubset([new Date(1000)])).toBe(true);
+    const makeValue = (id: number) => ({
+      id,
+      equals(other: unknown) {
+        return (
+          typeof other === 'object' &&
+          other !== null &&
+          'id' in other &&
+          other.id === id
+        );
+      },
+      hashCode() {
+        return id;
+      },
+    });
+    expect(Set.of(makeValue(1)).isSubset([makeValue(1)])).toBe(true);
+    expect(Set.of(makeValue(1)).isSubset([makeValue(2)])).toBe(false);
   });
 
   it('accepts a primitive iterable (string) without throwing', () => {
