@@ -565,7 +565,7 @@ export function takeWhileFactory(collection, predicate, context) {
       const entry = step.value;
       const k = entry[0];
       const v = entry[1];
-      if (!predicate.call(context, v, k, this)) {
+      if (!predicate.call(context, v, k, collection)) {
         iterating = false;
         return iteratorDone();
       }
@@ -611,7 +611,7 @@ export function skipWhileFactory(collection, predicate, context, useKeys) {
         k = entry[0];
         v = entry[1];
         // eslint-disable-next-line @typescript-eslint/no-unused-expressions -- TODO enable eslint here
-        skipping && (skipping = predicate.call(context, v, k, this));
+        skipping && (skipping = predicate.call(context, v, k, collection));
       } while (skipping);
       return iteratorValue(type, useKeys ? k : iterations++, v, step);
     });
