@@ -386,7 +386,11 @@ mixin(Collection, {
   hasIn: hasIn,
 
   isSubset(iter) {
-    iter = typeof iter.includes === 'function' ? iter : Collection(iter);
+    // Array.prototype.includes compares with SameValueZero instead of is().
+    iter =
+      !Array.isArray(iter) && typeof iter.includes === 'function'
+        ? iter
+        : Collection(iter);
     return this.every((value) => iter.includes(value));
   },
 
