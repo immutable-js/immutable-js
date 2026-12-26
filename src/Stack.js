@@ -73,7 +73,7 @@ export class Stack extends IndexedCollection {
     if (iter.size === 0) {
       return this;
     }
-    if (this.size === 0 && isStack(iter)) {
+    if (this.size === 0 && !this.__ownerID && isStack(iter)) {
       return iter;
     }
     assertNotInfinite(iter.size);
