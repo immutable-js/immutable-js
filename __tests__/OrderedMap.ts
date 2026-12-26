@@ -89,6 +89,17 @@ describe('OrderedMap', () => {
     expect(m.get('Z')).toBe('zebra');
   });
 
+  it('counts only visited entries when forEach stops after a deletion', () => {
+    const m = OrderedMap({ a: 'A', b: 'B', c: 'C' }).remove('a');
+    const visited: string[] = [];
+    const count = m.forEach((value) => {
+      visited.push(value);
+      return false;
+    });
+    expect(visited).toEqual(['B']);
+    expect(count).toBe(1);
+  });
+
   it('respects order for equality', () => {
     const m1 = OrderedMap().set('A', 'aardvark').set('Z', 'zebra');
     const m2 = OrderedMap().set('Z', 'zebra').set('A', 'aardvark');
