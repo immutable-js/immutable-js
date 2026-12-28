@@ -219,4 +219,19 @@ describe('Stack', () => {
     // Pushing an empty Stack onto a Stack return === Stack
     expect(abc.pushAll(Stack())).toBe(abc);
   });
+
+  it('pushes a Stack onto an empty mutable Stack', () => {
+    const xyz = Stack(['x', 'y', 'z']);
+
+    const result = Stack<string>().withMutations((stack) => {
+      stack.pushAll(xyz);
+    });
+    expect(result.toArray()).toEqual(['x', 'y', 'z']);
+
+    const mutable = Stack<string>().asMutable();
+    expect(mutable.pushAll(xyz)).toBe(mutable);
+    mutable.push('w');
+    expect(mutable.toArray()).toEqual(['w', 'x', 'y', 'z']);
+    expect(xyz.toArray()).toEqual(['x', 'y', 'z']);
+  });
 });
