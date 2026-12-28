@@ -135,6 +135,15 @@ export class Set extends SetCollection {
     if (iters.length === 0) {
       return this;
     }
+    // Scan the smaller set. Mutable receivers must finish lookups before removal.
+    if (
+      !this.__ownerID &&
+      iters.length === 1 &&
+      isSet(iters[0]) &&
+      iters[0].size < this.size
+    ) {
+      return updateSet(this, this._map.deleteAll(iters[0]));
+    }
     iters = iters.map((iter) => SetCollection(iter));
     const toRemove = [];
     this.forEach((value) => {
