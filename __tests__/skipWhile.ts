@@ -2,6 +2,22 @@ import { describe, expect, it, jest } from '@jest/globals';
 import { Seq } from 'immutable';
 
 describe('skipWhile', () => {
+  it.each<['skipWhile' | 'takeWhile', number[]]>([
+    ['skipWhile', [30]],
+    ['takeWhile', [10, 20]],
+  ])(
+    '%s passes the source collection to the predicate when iterated',
+    (method, expected) => {
+      const seq = Seq([10, 20, 30]);
+      const result = seq[method](
+        (_value, index, iter) => index < iter.size! - 1
+      );
+
+      expect([...result]).toEqual(expected);
+      expect(result.toArray()).toEqual(expected);
+    }
+  );
+
   it.each(['skipWhile', 'skipUntil'] as const)(
     '%s renumbers indexed iterator keys',
     (method) => {
