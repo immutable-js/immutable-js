@@ -37,6 +37,20 @@ describe('Seq', () => {
     expect(Seq({ a: 1, b: 2, c: 3 }).size).toBe(3);
   });
 
+  it('only looks up own properties of an object', () => {
+    const source: Record<string, string> = Object.create({
+      inherited: 'parent',
+    });
+    source.own = 'child';
+    const seq = Seq.Keyed(source);
+
+    expect(seq.has('inherited')).toBe(false);
+    expect(seq.get('inherited')).toBeUndefined();
+    expect(seq.get('inherited', 'missing')).toBe('missing');
+    expect(seq.get('toString')).toBeUndefined();
+    expect(seq.get('own')).toBe('child');
+  });
+
   it('accepts an object with a next property', () => {
     expect(Seq({ a: 1, b: 2, next: (_: unknown) => _ }).size).toBe(3);
   });
