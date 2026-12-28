@@ -62,10 +62,14 @@ export class OrderedMap extends Map {
   }
 
   __iterate(fn, reverse) {
-    return this._list.__iterate(
-      (entry) => entry && fn(entry[1], entry[0], this),
-      reverse
-    );
+    let iterations = 0;
+    this._list.__iterate((entry) => {
+      if (entry) {
+        iterations++;
+        return fn(entry[1], entry[0], this);
+      }
+    }, reverse);
+    return iterations;
   }
 
   __iterator(type, reverse) {

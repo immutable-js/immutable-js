@@ -30,6 +30,11 @@ describe('OrderedSet', () => {
     expect(s.has('Z')).toBe(true);
   });
 
+  it('excludes removed values from the forEach count', () => {
+    const s = OrderedSet(['A', 'B', 'C']).remove('B');
+    expect(s.forEach(() => true)).toBe(2);
+  });
+
   it('respects order for equality', () => {
     const s1 = OrderedSet.of('A', 'Z');
     const s2 = OrderedSet.of('Z', 'A');
