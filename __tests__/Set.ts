@@ -239,6 +239,23 @@ describe('Set', () => {
     expect(s).toEqual(Set.of('C'));
   });
 
+  it('subtracts a smaller set by value and preserves unchanged sets', () => {
+    const s = Set.of(List.of(1), List.of(2), List.of(3));
+    expect(s.subtract(Set.of(List.of(2)))).toEqual(
+      Set.of(List.of(1), List.of(3))
+    );
+    expect(s.subtract(Set.of(List.of(4)))).toBe(s);
+  });
+
+  it('preserves survivor order for immutable and mutable ordered sets', () => {
+    const original = OrderedSet.of(4, 3, 2, 1);
+    expect(original.subtract(Set.of(1, 3)).toArray()).toEqual([4, 2]);
+    const s = original.asMutable();
+    expect(s.subtract(Set.of(1, 3))).toBe(s);
+    expect(s.toArray()).toEqual([4, 2]);
+    expect(s.size).toBe(2);
+  });
+
   it('diffs multiple sets', () => {
     const s = Set.of('A', 'B', 'C').subtract(
       Set.of('C', 'D', 'E'),
