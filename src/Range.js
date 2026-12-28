@@ -57,12 +57,7 @@ export class Range extends IndexedSeq {
   }
 
   includes(searchValue) {
-    const possibleIndex = (searchValue - this._start) / this._step;
-    return (
-      possibleIndex >= 0 &&
-      possibleIndex < this.size &&
-      possibleIndex === Math.floor(possibleIndex)
-    );
+    return this.indexOf(searchValue) !== -1;
   }
 
   slice(begin, end) {
@@ -82,14 +77,12 @@ export class Range extends IndexedSeq {
   }
 
   indexOf(searchValue) {
-    const offsetValue = searchValue - this._start;
-    if (offsetValue % this._step === 0) {
-      const index = offsetValue / this._step;
-      if (index >= 0 && index < this.size) {
-        return index;
-      }
-    }
-    return -1;
+    // Division can round away from an integer for fractional steps.
+    // Check the candidate against the exact value returned by get().
+    const index = Math.round((searchValue - this._start) / this._step);
+    return index >= 0 && index < this.size && this.get(index) === searchValue
+      ? index
+      : -1;
   }
 
   lastIndexOf(searchValue) {
