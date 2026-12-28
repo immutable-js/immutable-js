@@ -1050,6 +1050,16 @@ describe('List', () => {
     });
   });
 
+  it('treats a negative size like zero when setting size', () => {
+    // A negative size is not relative to the end of the List, unlike a
+    // negative slice index: setSize(-1) used to drop only the last value.
+    const v1 = List.of('a', 'b', 'c');
+    expect(v1.setSize(-1).size).toBe(0);
+    expect(v1.setSize(-2).toJS()).toEqual([]);
+    expect(v1.slice(1).setSize(-1).size).toBe(0);
+    expect(v1.withMutations((list) => list.setSize(-1)).size).toBe(0);
+  });
+
   // A List addresses its values through a 32-wide trie using signed 32-bit
   // bitwise math. Sizes/indices at or beyond 2 ** 30 used to overflow that math:
   // the level-raising loop spun forever, hanging an empty List and OOM-crashing

@@ -184,7 +184,10 @@ export class List extends IndexedCollection {
   }
 
   setSize(size) {
-    return setListBounds(this, 0, size);
+    // Unlike a slice end, a size is never relative to the end of the List,
+    // so clamp negative sizes to zero instead of letting setListBounds
+    // treat them as offsets from the capacity.
+    return setListBounds(this, 0, size < 0 ? 0 : size);
   }
 
   map(mapper, context) {
