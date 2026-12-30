@@ -143,6 +143,14 @@ describe('Range', () => {
     expect(v.toArray()).toEqual([0.5, 1, 1.5, 2]);
   });
 
+  it('treats NaN bounds and steps as empty', () => {
+    expect(Range(0, 5, NaN).size).toBe(0);
+    expect(Range(0, 5, NaN).isEmpty()).toBe(true);
+    expect(Range(0, 5, NaN).toArray()).toEqual([]);
+    expect(Range(NaN, 5).toArray()).toEqual([]);
+    expect(Range(0, NaN).toArray()).toEqual([]);
+  });
+
   it('can be negative', () => {
     const v = Range(10, -10, 5);
     expect(v.size).toBe(4);

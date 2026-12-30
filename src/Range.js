@@ -33,7 +33,9 @@ export class Range extends IndexedSeq {
     this._start = start;
     this._end = end;
     this._step = step;
-    this.size = Math.max(0, Math.ceil((end - start) / step - 1) + 1);
+    // A NaN bound or step makes the size NaN, which the integer iteration
+    // counters below can never reach; normalize it to empty like Repeat.
+    this.size = Math.max(0, Math.ceil((end - start) / step - 1) + 1) || 0;
     if (this.size === 0) {
       if (EMPTY_RANGE) {
         // eslint-disable-next-line no-constructor-return
