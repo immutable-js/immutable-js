@@ -77,6 +77,9 @@ var defaultExport: List<*> = Immutable.List();
 var moduleExport: List<*> = Immutable2.List();
 
 var numberList: List<number> = List();
+const adjacentNumbers: List<List<number>> = numberList.pairwise();
+const adjacentStrings: Stack<List<string>> = Stack(['a', 'b']).pairwise();
+const adjacentRange: IndexedSeq<List<number>> = Range(0, 4).pairwise();
 var numberOrStringList: List<string | number> = List();
 var nullableNumberList: List<?number> = List();
 var stringToNumber: Map<string, number> = Map();

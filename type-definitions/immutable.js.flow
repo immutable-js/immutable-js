@@ -386,6 +386,7 @@ declare class IndexedCollection<+T> extends Collection<number, T> {
   interleave(...collections: Iterable<T>[]): this;
   splice(index: number, removeNum: number, ...values: T[]): this;
 
+  pairwise(): IndexedCollection<List<T>>;
   zip<A>(a: Iterable<A>, ..._: []): IndexedCollection<[T, A]>;
   zip<A, B>(
     a: Iterable<A>,
@@ -660,6 +661,7 @@ declare class IndexedSeq<+T>
   flatten(depth?: number): IndexedSeq<any>;
   flatten(shallow?: boolean): IndexedSeq<any>;
 
+  pairwise(): IndexedSeq<List<T>>;
   zip<A>(a: Iterable<A>, ..._: []): IndexedSeq<[T, A]>;
   zip<A, B>(a: Iterable<A>, b: Iterable<B>, ..._: []): IndexedSeq<[T, A, B]>;
   zip<A, B, C>(
@@ -1007,6 +1009,7 @@ declare class List<+T>
   flatten(depth?: number): List<any>;
   flatten(shallow?: boolean): List<any>;
 
+  pairwise(): List<List<T>>;
   zip<A>(a: Iterable<A>, ..._: []): List<[T, A]>;
   zip<A, B>(a: Iterable<A>, b: Iterable<B>, ..._: []): List<[T, A, B]>;
   zip<A, B, C>(
@@ -1544,6 +1547,7 @@ declare class Stack<+T> extends IndexedCollection<T> {
   flatten(depth?: number): Stack<any>;
   flatten(shallow?: boolean): Stack<any>;
 
+  pairwise(): Stack<List<T>>;
   zip<A>(a: Iterable<A>, ..._: []): Stack<[T, A]>;
   zip<A, B>(a: Iterable<A>, b: Iterable<B>, ..._: []): Stack<[T, A, B]>;
   zip<A, B, C>(

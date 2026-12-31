@@ -140,6 +140,14 @@ Returns a Collection of the same type with `separator` between each item in this
 
 <Signature code={`interpose(separator: T): this;`} />
 
+<MemberLabel label="pairwise()" />
+
+Returns an indexed Collection of overlapping pairs. Each pair is a List of
+one value and its immediate successor. Inputs with fewer than two values
+produce an empty Collection.
+
+<Signature code={`pairwise(): Collection.Indexed<List<T>>;`} />
+
 <MemberLabel label="interleave()" />
 
 Returns a Collection of the same type with the provided `collections` interleaved into this collection.

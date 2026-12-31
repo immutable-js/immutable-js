@@ -663,6 +663,15 @@ Returns a new List with the separator inserted between each value in this List.
 
 <Repl defaultValue={`List([ 1, 2, 3 ]).interpose(0)`} />
 
+<MemberLabel label="pairwise()" />
+
+Returns a List of overlapping two-element Lists. Each pair contains a value
+and the next value in the original List.
+
+<Signature code={`pairwise(): List<List<T>>`} />
+
+For example, `List([1, 2, 3]).pairwise().toJS()` returns `[[1, 2], [2, 3]]`.
+
 <MemberLabel label="interleave()" />
 
 Returns a new List with the values from each collection interleaved.

@@ -415,6 +415,13 @@ Returns a new Stack with the separator inserted between each value in this Stack
 
 <Signature code={`interpose(separator: T): Stack<T>`} />
 
+<MemberLabel label="pairwise()" />
+
+Returns a Stack of two-element Lists, pairing each value with the one below it.
+The first pair starts at the top of the Stack.
+
+<Signature code={`pairwise(): Stack<List<T>>`} />
+
 <MemberLabel label="interleave()" />
 
 Returns a new Stack with the values from each collection interleaved.

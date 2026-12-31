@@ -36,6 +36,7 @@ import {
   interposeFactory,
   mapFactory,
   maxFactory,
+  pairwiseFactory,
   partitionFactory,
   reify,
   reverseFactory,
@@ -633,6 +634,13 @@ mixin(IndexedCollection, {
 
   interpose(separator) {
     return reify(this, interposeFactory(this, separator));
+  },
+
+  pairwise() {
+    return reify(
+      this,
+      pairwiseFactory(this, (a, b) => List.of(a, b))
+    );
   },
 
   interleave(/*...collections*/) {

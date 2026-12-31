@@ -815,6 +815,68 @@ export function flatMapFactory(collection, mapper, context) {
     .flatten(true);
 }
 
+export function pairwiseFactory(collection, makePair) {
+  const pairs = makeSequence(collection);
+  pairs.size = collection.size && collection.size - 1;
+  pairs.get = function (index, notSetValue) {
+    // Resolving a negative index must not exhaust a single-use source.
+    if (index < 0 && this.size === undefined) {
+      this.cacheResult();
+    }
+    index = wrapIndex(this, index);
+    // A finite index is accessible even if the source is infinite and
+    // doesn't support random access. Stop as soon as the pair is found.
+    return Number.isSafeInteger(index) &&
+      index >= 0 &&
+      (this.size === undefined || index < this.size)
+      ? this.find((_, key) => key === index, undefined, notSetValue)
+      : notSetValue;
+  };
+  pairs.__iterateUncached = function (fn, reverse) {
+    const iterator = this.__iterator(ITERATE_ENTRIES, reverse);
+    let iterations = 0;
+    let step;
+    while (!(step = iterator.next()).done) {
+      iterations++;
+      if (fn(step.value[1], step.value[0], this) === false) {
+        break;
+      }
+    }
+    return iterations;
+  };
+  pairs.__iteratorUncached = function (type, reverse) {
+    // Counting first would consume a single-use source before the reverse pass.
+    if (reverse && this.size === undefined) {
+      return this.cacheResult().__iterator(type, reverse);
+    }
+    const iterator = collection.__iterator(ITERATE_VALUES, reverse);
+    let index = reverse ? this.size : 0;
+    let step;
+    return new Iterator(() => {
+      if (!step) {
+        step = iterator.next();
+      }
+      if (step.done) {
+        return iteratorDone();
+      }
+      const previous = step.value;
+      step = iterator.next();
+      if (step.done) {
+        return iteratorDone();
+      }
+      const key = reverse ? --index : index++;
+      if (type === ITERATE_KEYS) {
+        return iteratorValue(type, key);
+      }
+      const pair = reverse
+        ? makePair(step.value, previous)
+        : makePair(previous, step.value);
+      return iteratorValue(type, key, pair);
+    });
+  };
+  return pairs;
+}
+
 export function interposeFactory(collection, separator) {
   const interposedSequence = makeSequence(collection);
   interposedSequence.size = collection.size && collection.size * 2 - 1;

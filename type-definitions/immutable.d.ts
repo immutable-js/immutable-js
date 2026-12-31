@@ -518,6 +518,16 @@ declare namespace Immutable {
     ): [this, this];
 
     /**
+     * Returns a List of overlapping pairs of adjacent values.
+     *
+     * ```js
+     * const { List } = require('immutable')
+     * List([1, 2, 3]).pairwise() // List [ List [ 1, 2 ], List [ 2, 3 ] ]
+     * ```
+     */
+    pairwise(): List<List<T>>;
+
+    /**
      * Returns a List "zipped" with the provided collection.
      *
      * Like `zipWith`, but using the default `zipper`: creating an `Array`.
@@ -2212,6 +2222,11 @@ declare namespace Immutable {
     ): this;
 
     /**
+     * Returns a Stack of two-element Lists, one for each adjacent pair.
+     */
+    pairwise(): Stack<List<T>>;
+
+    /**
      * Returns a Stack "zipped" with the provided collections.
      *
      * Like `zipWith`, but using the default `zipper`: creating an `Array`.
@@ -3024,6 +3039,17 @@ declare namespace Immutable {
       ): [this, this];
 
       /**
+       * Lazily yields adjacent pairs as two-element Lists. The first pair
+       * reads two values and each subsequent pair reads one more.
+       *
+       * ```js
+       * const { Range } = require('immutable')
+       * Range(0, Infinity).pairwise().take(2).toJS() // [[0, 1], [1, 2]]
+       * ```
+       */
+      pairwise(): Seq.Indexed<List<T>>;
+
+      /**
        * Returns a Seq "zipped" with the provided collections.
        *
        * Like `zipWith`, but using the default `zipper`: creating an `Array`.
@@ -3607,6 +3633,13 @@ declare namespace Immutable {
       fromEntrySeq(): Seq.Keyed<unknown, unknown>;
 
       // Combination
+
+      /**
+       * Returns an indexed collection of overlapping two-element Lists.
+       * Each pair contains a value followed by its immediate successor.
+       * Collections with fewer than two values produce an empty collection.
+       */
+      pairwise(): Collection.Indexed<List<T>>;
 
       /**
        * Returns a Collection of the same type with `separator` between each item
