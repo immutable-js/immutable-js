@@ -2,13 +2,19 @@ import { Collection, KeyedCollection, SetCollection } from './Collection';
 import { emptyMap } from './Map';
 import { sortFactory } from './Operations';
 import { OrderedSet } from './OrderedSet';
+import { Range } from './Range';
+import { Repeat } from './Repeat';
 import { DELETE } from './TrieUtils';
+import { is } from './is';
 import { asImmutable } from './methods/asImmutable';
 import { asMutable } from './methods/asMutable';
 import { withMutations } from './methods/withMutations';
+import { isCollection } from './predicates/isCollection';
 import { isOrdered } from './predicates/isOrdered';
+import { isSeq } from './predicates/isSeq';
 import { IS_SET_SYMBOL, isSet } from './predicates/isSet';
 import assertNotInfinite from './utils/assertNotInfinite';
+import isArrayLike from './utils/isArrayLike';
 
 export class Set extends SetCollection {
   // @pragma Construction
@@ -36,9 +42,15 @@ export class Set extends SetCollection {
 
   static intersect(sets) {
     sets = Collection(sets).toArray();
-    return sets.length
-      ? SetPrototype.intersect.apply(Set(sets.pop()), sets)
-      : emptySet();
+    if (sets.length === 0) {
+      return emptySet();
+    }
+    // Constructing the receiver consumes a one-shot input.
+    const last = sets.pop();
+    return SetPrototype.intersect.apply(
+      Set(last),
+      sets.filter((iter) => iter !== last)
+    );
   }
 
   static union(sets) {
@@ -117,7 +129,7 @@ export class Set extends SetCollection {
     if (iters.length === 0) {
       return this;
     }
-    iters = iters.map((iter) => SetCollection(iter));
+    iters = setOperands(this, iters);
     const toRemove = [];
     this.forEach((value) => {
       if (!iters.every((iter) => iter.includes(value))) {
@@ -135,7 +147,7 @@ export class Set extends SetCollection {
     if (iters.length === 0) {
       return this;
     }
-    iters = iters.map((iter) => SetCollection(iter));
+    iters = setOperands(this, iters);
     const toRemove = [];
     this.forEach((value) => {
       if (iters.some((iter) => iter.includes(value))) {
@@ -206,6 +218,61 @@ SetPrototype['@@transducer/result'] = function (obj) {
 
 SetPrototype.__empty = emptySet;
 SetPrototype.__make = makeSet;
+
+function setOperands(set, iters) {
+  let shared;
+  return iters.map((iter) => {
+    const values = SetCollection(iter);
+    if (
+      values.size === 0 ||
+      values.size === Infinity ||
+      isArrayLike(iter) ||
+      (isCollection(iter) && !isSeq(iter)) ||
+      iter instanceof Range ||
+      iter instanceof Repeat
+    ) {
+      return values;
+    }
+
+    // A size hint does not guarantee that a lazy sequence can be restarted.
+    if (iters.length === 1) {
+      return iteratorMembership(set, values);
+    }
+    shared = shared || new WeakMap();
+    if (!shared.has(iter)) {
+      shared.set(iter, iteratorMembership(set, values));
+    }
+    return shared.get(iter);
+  });
+}
+
+function iteratorMembership(set, values) {
+  const seen = emptySet().asMutable();
+  let iterator;
+  let done = false;
+  return {
+    includes(value) {
+      if (seen.has(value)) {
+        return true;
+      }
+      if (!done) {
+        iterator = iterator || values.values();
+        let step;
+        while (!(step = iterator.next()).done) {
+          // Retain only possible matches, and leave the rest of the input lazy.
+          if (set.has(step.value)) {
+            seen.add(step.value);
+            if (is(step.value, value)) {
+              return true;
+            }
+          }
+        }
+        done = true;
+      }
+      return false;
+    },
+  };
+}
 
 function updateSet(set, newMap) {
   if (set.__ownerID) {

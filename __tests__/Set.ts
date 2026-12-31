@@ -1,5 +1,15 @@
 import { describe, expect, it, jest } from '@jest/globals';
-import { List, Map, OrderedSet, Seq, Set, fromJS, is } from 'immutable';
+import {
+  List,
+  Map,
+  OrderedSet,
+  Range,
+  Repeat,
+  Seq,
+  Set,
+  fromJS,
+  is,
+} from 'immutable';
 
 describe('Set', () => {
   it('accepts array of values', () => {
@@ -132,6 +142,11 @@ describe('Set', () => {
     expect(Set.intersect([])).toBe(Set());
   });
 
+  it('does not consume the input used for the initial Set twice', () => {
+    const values = [1, 2, 3].values();
+    expect(Set.intersect([values, [2, 3], values])).toEqual(Set([2, 3]));
+  });
+
   it('concatenates strings using union', () => {
     const s = Set(['one', 'two']);
     expect(s.union('three').toArray()).toEqual(['one', 'two', 'three']);
@@ -245,6 +260,63 @@ describe('Set', () => {
       Set.of('D', 'B', 'F')
     );
     expect(s).toEqual(Set.of('A'));
+  });
+
+  it('intersects an iterator without losing earlier matches', () => {
+    const set = OrderedSet([1, 2, 3, 4]);
+    expect(set.intersect([3, 2, 1].values()).toArray()).toEqual([1, 2, 3]);
+  });
+
+  it('subtracts earlier iterator matches inside withMutations', () => {
+    const result = Set([1, 2, 3, 4]).withMutations((set) => {
+      set.subtract(new global.Set([3, 2, 1]).values());
+    });
+    expect(result).toEqual(Set([4]));
+  });
+
+  it('remembers value-equal matches in a sequence backed by a generator', () => {
+    function* values() {
+      yield List([2]);
+      yield List([1]);
+      throw new Error('read past the last match');
+    }
+
+    const set = OrderedSet([List([1]), List([2])]);
+    expect(set.intersect(Seq(values()))).toBe(set);
+  });
+
+  it('uses a size-hinted iterator only once through map and take', () => {
+    const values = Object.assign([3, 2, 1, 4].values(), { size: 4 });
+    const seq = Seq(values)
+      .map((n) => n * 2)
+      .take(3);
+    expect(OrderedSet([2, 4, 6, 8]).subtract(seq).toArray()).toEqual([8]);
+  });
+
+  it('only visits each lazy operand value once', () => {
+    const values = Array.from({ length: 100 }, (_, i) => i);
+    const visit = jest.fn((n: number) => n);
+    const set = OrderedSet(values);
+    expect(set.intersect(Seq(values).map(visit))).toBe(set);
+    expect(visit).toHaveBeenCalledTimes(values.length);
+  });
+
+  it('keeps specialized membership checks on ranges and repeats', () => {
+    const set = OrderedSet([1, 2, 3]);
+    expect(set.intersect(Range(2, Infinity)).toArray()).toEqual([2, 3]);
+    expect(set.subtract(Repeat(2)).toArray()).toEqual([1, 3]);
+  });
+
+  it('shares matches when the same iterator is passed twice', () => {
+    const values = [2, 1].values();
+    const set = OrderedSet([1, 2]);
+    expect(set.intersect(values, values)).toBe(set);
+  });
+
+  it('does not advance an iterator skipped by an earlier operand', () => {
+    const values = [2, 1].values();
+    expect(Set([1, 2]).intersect([], values)).toEqual(Set());
+    expect(values.next().value).toBe(2);
   });
 
   it('expresses value equality with set sequences', () => {
