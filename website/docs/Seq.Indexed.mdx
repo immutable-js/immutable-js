@@ -136,6 +136,16 @@ Returns a Collection of the same type with `separator` between each item in this
 
 <Signature code={`interpose(separator: T): this;`} />
 
+<MemberLabel label="pairwise()" />
+
+Lazily yields overlapping pairs as two-element Lists. The first pair reads
+two values, and each additional pair reads one more.
+
+<Signature code={`pairwise(): Seq.Indexed<List<T>>;`} />
+
+For example, `Range(0, Infinity).pairwise().take(2).toJS()` returns
+`[[0, 1], [1, 2]]`.
+
 <MemberLabel label="interleave()" />
 
 Returns a Collection of the same type with the provided `collections` interleaved into this collection.
