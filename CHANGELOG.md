@@ -8,6 +8,7 @@ Dates are formatted as YYYY-MM-DD.
 
 ## Unreleased
 
+- fix(List): `delete()`, `insert()`, `splice()` and `deleteIn()` no longer drop the rest of a mutable List https://github.com/immutable-js/immutable-js/pull/2367 by [FounderByAI](https://github.com/FounderByAI)
 - fix(List): treat a negative `setSize()` size like zero https://github.com/immutable-js/immutable-js/pull/2363 by [hussain301](https://github.com/hussain301)
 - perf(Seq): Improved Seq constructor when object has no symbols https://github.com/immutable-js/immutable-js/pull/2323 by [@g4lb](https://github.com/g4lb)
 - fix(ConcatSeq): return iteratorDone instead of throwing after iterator completes https://github.com/immutable-js/immutable-js/pull/2346 by [SamuelIVX](https://github.com/SamuelIVX)
