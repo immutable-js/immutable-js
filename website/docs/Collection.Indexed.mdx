@@ -180,7 +180,7 @@ Splice returns a new indexed Collection by replacing a region of this Collection
 
 Since `splice()` re-indexes values, it produces a complete copy, which has `O(N)` complexity.
 
-Note: `splice` _cannot_ be used in `withMutations`.
+Note: `splice` can be used in `withMutations` on a `List` only.
 
 <MemberLabel label="zip()" />
 

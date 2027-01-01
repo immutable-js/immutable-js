@@ -24,6 +24,7 @@ import { updateIn } from './methods/updateIn';
 import { wasAltered } from './methods/wasAltered';
 import { withMutations } from './methods/withMutations';
 import { IS_LIST_SYMBOL, isList } from './predicates/isList';
+import arrCopy from './utils/arrCopy';
 import assertNotInfinite from './utils/assertNotInfinite';
 
 export class List extends IndexedCollection {
@@ -95,6 +96,30 @@ export class List extends IndexedCollection {
 
   insert(index, value) {
     return this.splice(index, 0, value);
+  }
+
+  splice(index, removeNum /*, ...values*/) {
+    const numArgs = arguments.length;
+    if (!this.__ownerID || numArgs === 0) {
+      return super.splice(...arguments);
+    }
+
+    // The inherited splice() slices the List twice, but slicing a mutable List
+    // narrows it in place. Keep the values after the removed ones instead.
+    const size = this.size;
+    const start = resolveBegin(index, size);
+    const end =
+      numArgs === 1
+        ? size
+        : Math.min(start + Math.max(removeNum || 0, 0), size);
+    const values = arrCopy(arguments, 2);
+    if (start === end && values.length === 0) {
+      return this;
+    }
+    for (let ii = end; ii < size; ii++) {
+      values.push(this.get(ii));
+    }
+    return setListBounds(this, 0, start).concat(values);
   }
 
   clear() {

@@ -868,6 +868,50 @@ describe('List', () => {
     expect(v4.toArray()).toEqual([1, 2, 3, 4, 5]);
   });
 
+  it('can remove and insert values while mutating', () => {
+    const v1 = List([0, 1, 2, 3, 4]);
+
+    expect(v1.withMutations((l) => l.delete(2)).toArray()).toEqual([
+      0, 1, 3, 4,
+    ]);
+    expect(v1.withMutations((l) => l.delete(-2)).toArray()).toEqual([
+      0, 1, 2, 4,
+    ]);
+    expect(v1.withMutations((l) => l.deleteIn([1])).toArray()).toEqual([
+      0, 2, 3, 4,
+    ]);
+    expect(v1.withMutations((l) => l.insert(1, 9)).toArray()).toEqual([
+      0, 9, 1, 2, 3, 4,
+    ]);
+    expect(
+      v1.withMutations((l) => l.delete(1).insert(2, 9).push(5)).toArray()
+    ).toEqual([0, 2, 9, 3, 4, 5]);
+    expect(v1.toArray()).toEqual([0, 1, 2, 3, 4]);
+  });
+
+  it('splices a mutable List in place like an Array', () => {
+    fc.assert(
+      fc.property(
+        fc.array(fc.nat(9), { maxLength: 80 }),
+        fc.integer({ min: -90, max: 90 }),
+        fc.option(fc.integer({ min: -2, max: 90 }), { nil: undefined }),
+        fc.array(fc.nat(9), { maxLength: 40 }),
+        (array, index, removeNum, values) => {
+          const original = List(array);
+          const mutable = original.asMutable();
+          const args = removeNum === undefined ? [] : [removeNum, ...values];
+          const expected = array.slice();
+          expected.splice(index, ...args);
+
+          // @ts-expect-error -- spreading the optional arguments of splice
+          expect(mutable.splice(index, ...args)).toBe(mutable);
+          expect(mutable.toArray()).toEqual(expected);
+          expect(original.toArray()).toEqual(array);
+        }
+      )
+    );
+  });
+
   it('chained mutations does not result in new empty list instance', () => {
     const v1 = List(['x']);
     const v2 = v1.withMutations((v) => v.push('y').pop().pop());

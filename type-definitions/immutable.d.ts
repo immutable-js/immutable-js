@@ -252,7 +252,7 @@ declare namespace Immutable {
      * Since `delete()` re-indexes values, it produces a complete copy, which
      * has `O(N)` complexity.
      *
-     * Note: `delete` *cannot* be used in `withMutations`.
+     * Note: `delete` can be used in `withMutations`.
      *
      * @alias remove
      */
@@ -268,7 +268,7 @@ declare namespace Immutable {
      * Since `insert()` re-indexes values, it produces a complete copy, which
      * has `O(N)` complexity.
      *
-     * Note: `insert` *cannot* be used in `withMutations`.
+     * Note: `insert` can be used in `withMutations`.
      */
     insert(index: number, value: T): List<T>;
 
@@ -386,7 +386,7 @@ declare namespace Immutable {
      * Collection, and removeIn() can update those values as well, treating them
      * immutably by creating new copies of those values with the changes applied.
      *
-     * Note: `deleteIn` *cannot* be safely used in `withMutations`.
+     * Note: `deleteIn` can be used in `withMutations`.
      *
      * @alias removeIn
      */
@@ -3641,7 +3641,7 @@ declare namespace Immutable {
        * Since `splice()` re-indexes values, it produces a complete copy, which
        * has `O(N)` complexity.
        *
-       * Note: `splice` *cannot* be used in `withMutations`.
+       * Note: `splice` can be used in `withMutations` on a `List` only.
        */
       splice(index: number, removeNum: number, ...values: Array<T>): this;
 
