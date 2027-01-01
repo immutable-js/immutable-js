@@ -82,6 +82,15 @@ describe('merge', () => {
     );
   });
 
+  it('preserves mocks with truthy Proxy properties during deep merge', () => {
+    const mockFunction = () => undefined;
+    const myMock = new Proxy({}, { get: () => mockFunction });
+
+    const merged = mergeDeep({ myMock }, { myMock });
+
+    expect(merged.myMock).toBe(myMock);
+  });
+
   it('deep merges raw JS with a merge function', () => {
     const m1 = fromJS({ a: { b: { c: 1, d: 2 } } });
     const js = { a: { b: { c: 10, e: 20 }, f: 30 }, g: 40 };
