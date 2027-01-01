@@ -2,12 +2,79 @@ import { describe, expect, it } from '@jest/globals';
 import {
   List,
   Map,
+  Record,
+  Seq,
   Set,
   Stack,
   is,
+  isCollection,
   isImmutable,
+  isIndexed,
+  isKeyed,
+  isList,
+  isMap,
+  isOrdered,
+  isRecord,
+  isSeq,
+  isSet,
+  isStack,
   isValueObject,
 } from 'immutable';
+
+const brandPredicates: Array<
+  [string, string, (value: unknown) => boolean, unknown]
+> = [
+  ['isCollection', '@@__IMMUTABLE_ITERABLE__@@', isCollection, Map()],
+  ['isIndexed', '@@__IMMUTABLE_INDEXED__@@', isIndexed, List()],
+  ['isKeyed', '@@__IMMUTABLE_KEYED__@@', isKeyed, Map()],
+  ['isList', '@@__IMMUTABLE_LIST__@@', isList, List()],
+  ['isMap', '@@__IMMUTABLE_MAP__@@', isMap, Map()],
+  ['isOrdered', '@@__IMMUTABLE_ORDERED__@@', isOrdered, List()],
+  ['isRecord', '@@__IMMUTABLE_RECORD__@@', isRecord, Record({})()],
+  ['isSeq', '@@__IMMUTABLE_SEQ__@@', isSeq, Seq()],
+  ['isSet', '@@__IMMUTABLE_SET__@@', isSet, Set()],
+  ['isStack', '@@__IMMUTABLE_STACK__@@', isStack, Stack()],
+];
+
+function createProxyMock() {
+  const mockFunction = () => undefined;
+  return new Proxy({}, { get: () => mockFunction });
+}
+
+describe.each(brandPredicates)('%s', (name, brand, predicate, genuine) => {
+  it('accepts genuine, own, and inherited literal true brands', () => {
+    expect(predicate(genuine)).toBe(true);
+    expect(predicate({ [brand]: true })).toBe(true);
+    expect(predicate(Object.create({ [brand]: true }))).toBe(true);
+  });
+
+  it('rejects missing and non-boolean brands', () => {
+    expect(predicate(null)).toBe(false);
+    expect(predicate({})).toBe(false);
+    for (const value of [
+      undefined,
+      false,
+      0,
+      '',
+      1,
+      'true',
+      new Boolean(true),
+      () => undefined,
+    ]) {
+      expect(predicate({ [brand]: value })).toBe(false);
+    }
+  });
+
+  it('rejects arbitrary truthy Proxy properties', () => {
+    const mock = createProxyMock();
+    const unknownSymbol = Symbol('unknown');
+    expect(Reflect.get(mock, unknownSymbol)).toBe(
+      Reflect.get(mock, 'anotherUnknownKey')
+    );
+    expect(typeof Reflect.get(mock, unknownSymbol)).toBe('function');
+    expect(predicate(mock)).toBe(false);
+  });
+});
 
 describe('isImmutable', () => {
   it('behaves as advertised', () => {
