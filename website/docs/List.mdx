@@ -101,7 +101,7 @@ Note: `delete` cannot be safely used in IE8.
 
 Since `delete()` re-indexes values, it produces a complete copy, which has `O(N)` complexity.
 
-Note: `delete` _cannot_ be used in <CodeLink to="withMutations()">withMutations</CodeLink>.
+Note: `delete` can be used in <CodeLink to="withMutations()">withMutations</CodeLink>.
 
 <MemberLabel label="insert()" />
 
@@ -115,7 +115,7 @@ This is synonymous with `list.splice(index, 0, value)`.
 
 Since `insert()` re-indexes values, it produces a complete copy, which has `O(N)` complexity.
 
-Note: `insert` _cannot_ be used in <CodeLink to="withMutations()">withMutations</CodeLink>.
+Note: `insert` can be used in <CodeLink to="withMutations()">withMutations</CodeLink>.
 
 <MemberLabel label="clear()" />
 
@@ -261,7 +261,7 @@ Plain JavaScript Object or Arrays may be nested within an Immutable.js Collectio
 list.removeIn([3, 'plain']);`}
 />
 
-Note: `deleteIn` _cannot_ be safely used in <CodeLink to="withMutations()">withMutations</CodeLink>.
+Note: `deleteIn` can be used in <CodeLink to="withMutations()">withMutations</CodeLink>.
 
 <MemberLabel label="updateIn()" />
 
@@ -699,7 +699,7 @@ Returns a new List by replacing a region of this List with new values. If values
 
 Since `splice()` re-indexes values, it produces a complete copy, which has `O(N)` complexity.
 
-Note: `splice` _cannot_ be used in <CodeLink to="withMutations()">withMutations</CodeLink>.
+Note: `splice` can be used in <CodeLink to="withMutations()">withMutations</CodeLink>.
 
 <MemberLabel label="flatten()" />
 
