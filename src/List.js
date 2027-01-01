@@ -187,7 +187,7 @@ export class List extends IndexedCollection {
     // Unlike a slice end, a size is never relative to the end of the List,
     // so clamp negative sizes to zero instead of letting setListBounds
     // treat them as offsets from the capacity.
-    return setListBounds(this, 0, size < 0 ? 0 : size);
+    return setListBounds(this, 0, size < 0 || size === Infinity ? 0 : size);
   }
 
   map(mapper, context) {
@@ -596,6 +596,8 @@ function validateListBoundsRequest(list, begin, end) {
 
   // Keep origin/capacity within the trie's safe signed 32-bit range.
   if (
+    requestedCapacity === Infinity ||
+    requestedOrigin === -Infinity ||
     (Number.isFinite(requestedCapacity) && requestedCapacity > MAX_LIST_SIZE) ||
     (Number.isFinite(requestedOrigin) && requestedOrigin < -MAX_LIST_SIZE) ||
     (Number.isFinite(requestedCapacity) &&

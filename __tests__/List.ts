@@ -923,6 +923,15 @@ describe('List', () => {
     );
   });
 
+  it('throws instead of crashing on an infinite index', () => {
+    const list = List([1, 2]);
+    expect(() => list.set(Infinity, 3)).toThrow(RangeError);
+    expect(() => list.set(-Infinity, 3)).toThrow(RangeError);
+    // Finite slice bounds still clamp as before.
+    expect(list.slice(0, Infinity).toArray()).toEqual([1, 2]);
+    expect(list.slice(-Infinity).toArray()).toEqual([1, 2]);
+  });
+
   it('discards truncated elements when using setSize', () => {
     const list: Array<number | undefined> = [1, 2, 3, 4, 5, 6];
     const v1 = fromJS(list) as List<number | undefined>;
